@@ -1,7 +1,7 @@
----
+﻿---
 title: "God Bless You, Doctor Brainwater"
 author: "Kelsey Grammer"
-date: 2004-08-16
+date: 2024-08-16
 description: "Kelsey Grammer reflects on meeting Dr. Brainwater, learning to defend himself against psychic horses, and supporting the foundation that became this website."
 cover: image2.png
 sections:
@@ -31,3 +31,4 @@ sections:
       <p>I have not seen any horses in my dreams since taking Dr. Brainwater’s advice. If you see horses in your dreams, don’t fall for the trap. Learn to guard your mind and home from evil psychic horses who attack when we sleep.</p>
       <p>Don’t forget to check out Frasier 2 - only on Paramount+!</p>
 ---
+
