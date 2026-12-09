@@ -10,7 +10,7 @@ Do you know of John “The Scatman” Larkin? You may also know him by the stage
 
 ![John “The Scatman” Larkin](scatman-john.jpg)
 
-Fiction notice: The story below is invented satire. It is not a factual account of John Larkin's life, career, or death.
+Satire.
 
 These claims may seem farfetched for a man who died in 1999, yet I assure you that what you are about to read is mostly the truth. I am about to reveal something to you that many will deny or shrug off: despite his immortal status, he was defeated by horses.
 
