@@ -119,6 +119,7 @@ def extract_metadata(slug: str, text: str) -> dict:
         "title": title,
         "subtitle": description,
         "author": author,
+        "author_italic": False,
         "published_raw": published_raw,
         "published_key": parse_date(published_raw),
         "cover": cover,
@@ -227,6 +228,7 @@ def _normalize_asset(src: str, slug: str) -> str:
 def render_markdown_post(fm: dict, body_md: str, slug: str) -> str:
     title = fm.get("title") or slug
     author = fm.get("author") or "Gideon Vale"
+    author_italic = fm.get("author_italic") == "true"
     published_raw = fm.get("published") or fm.get("date", "")
     published = display_date(published_raw, parse_date(published_raw))
     body = md_to_html(body_md)
@@ -272,6 +274,14 @@ def render_markdown_post(fm: dict, body_md: str, slug: str) -> str:
     title_text = html.escape(title, quote=False)
     title_attr = html.escape(title, quote=True)
     author_text = html.escape(author, quote=False)
+    author_markup = (
+        "<em><b>" + author_text + "</b></em>"
+        if author_italic else author_text
+    )
+    byline = (
+        "<b>Report by</b> " + author_markup
+        if author_italic else "<b>Report by " + author_markup + "</b>"
+    )
     description_attr = html.escape(description, quote=True)
 
     cover_src = _normalize_asset(fm.get("cover", ""), slug)
@@ -319,7 +329,7 @@ def render_markdown_post(fm: dict, body_md: str, slug: str) -> str:
     )
     article = f'''      <!-- REPORT HEADER -->
       <center>
-        <font face="Comic Sans MS, cursive" size="2" color="#0000ff"><b>Report by {author_text}</b></font>
+        <font face="Comic Sans MS, cursive" size="2" color="#0000ff">{byline}</font>
       </center>
       <center>
         <font face="Courier New, monospace" size="1" color="#808080">Published: {html.escape(published, quote=False)}</font>
@@ -369,6 +379,8 @@ def render_markdown_post(fm: dict, body_md: str, slug: str) -> str:
 # ---------------------------------------------------------------------------
 def split_front_matter(text: str):
     """Return (front_matter_dict, body_md) from a markdown file."""
+    if text.startswith("\ufeff"):
+        text = text[1:]
     fm, body = {}, text
     if not text.startswith("---"):
         return fm, body
@@ -499,6 +511,10 @@ def card_html(p: dict, label: str, path_prefix: str = "reports/") -> str:
         img = path_prefix + p["slug"] + "/" + _cover
     href = path_prefix + p["slug"] + "/index.html"
     author = html.escape(p["author"])
+    author_markup = (
+        "<em><b>" + author + "</b></em>"
+        if p.get("author_italic") else "<b>" + author + "</b>"
+    )
     published = html.escape(display_date(p["published_raw"], p["published_key"]))
     return """      {label}
       <table width="100%" border="1" cellpadding="8" cellspacing="0" bgcolor="#f5f5f5" style="border-style: outset;">
@@ -508,7 +524,7 @@ def card_html(p: dict, label: str, path_prefix: str = "reports/") -> str:
           </td>
           <td valign="middle">
             <font face="Times New Roman, Times, serif" size="3" color="#0000ff"><b>{title}</b></font><br>
-            <font face="Times New Roman, Times, serif" size="2" color="#000000">by <font color="#ff0000"><b>{author}</b></font></font><br>
+            <font face="Times New Roman, Times, serif" size="2" color="#000000">by <font color="#ff0000">{author_markup}</font></font><br>
             <font face="Courier New, monospace" size="1" color="#808080">Published: {published}</font><br>
             <a href="{href}"><font face="Times New Roman, Times, serif" size="2" color="#0000ff"><u>[ READ REPORT ]</u></font></a>
           </td>
@@ -519,6 +535,7 @@ def card_html(p: dict, label: str, path_prefix: str = "reports/") -> str:
         img=img,
         title=html.escape(title, quote=False),
         author=author,
+        author_markup=author_markup,
         published=published,
         slug=p["slug"],
         href=href,
@@ -603,6 +620,7 @@ def main() -> None:
                 "title": fm.get("title", slug),
                 "subtitle": fm.get("subtitle") or fm.get("description", ""),
                 "author": fm.get("author", "Gideon Vale"),
+                "author_italic": fm.get("author_italic") == "true",
                 "published_raw": published_raw,
                 "published_key": parse_date(published_raw),
                 "cover": fm.get("cover", ""),
