@@ -10,8 +10,6 @@ Do you know of John “The Scatman” Larkin? You may also know him by the stage
 
 ![John “The Scatman” Larkin](scatman-john.jpg)
 
-Satire.
-
 These claims may seem farfetched for a man who died in 1999, yet I assure you that what you are about to read is mostly the truth. I am about to reveal something to you that many will deny or shrug off: despite his immortal status, he was defeated by horses.
 
 In October of 1999, Scatman John and his cohort were involved in an intense psychic struggle with a herd of horses, which had stationed themselves just out of reach of his strongest psychic attack, the Scat Blast. Amplifying their own psychic signal somehow, the horses finally bested him, interrogating him in his own home for hours until John’s right-hand man, Jacob Scatboy, walked in with balloons, spooking the horses and sending them into a frenzied escape. John Scatman was saved that day, but the attacks only grew in frequency from that point on.
