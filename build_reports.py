@@ -129,16 +129,17 @@ def extract_metadata(slug: str, text: str) -> dict:
 # ---------------------------------------------------------------------------
 # tiny markdown -> HTML converter
 # ---------------------------------------------------------------------------
-def _img_tag(src: str, alt: str) -> str:
+def _img_tag(src: str, alt: str, caption: str | None = None) -> str:
     """Render a markdown image inside the site's retro bordered table."""
     src = src.strip()
+    caption = alt if caption is None else caption
     return (
         '<br><center><table border="3" cellpadding="5" cellspacing="0" '
         'bgcolor="#fffff0" style="border-style: outset;">'
         '<tr><td align="center"><img src="' + html.escape(src) +
         '" alt="' + html.escape(alt) + '" width="320" border="2" '
         'style="border-radius: 0px;" /><br><font face="Courier New, monospace" '
-        'size="1" color="#333333">' + html.escape(alt) + '</font></td></tr>'
+        'size="1" color="#333333">' + html.escape(caption) + '</font></td></tr>'
         '</table></center><br>'
     )
 
@@ -183,6 +184,16 @@ def md_to_html(md: str) -> str:
                 'bgcolor="#fffff0" style="border-style: outset;"><tr><td align="center">'
                 + first + '</td></tr></table></center><br>'
             )
+        elif re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)", first):
+            image_match = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", first)
+            caption = None
+            if len(lines) == 2:
+                caption_match = re.fullmatch(
+                    r"<center>(.*?)</center>", lines[1].strip(), re.I | re.S
+                )
+                if caption_match:
+                    caption = caption_match.group(1).strip()
+            out.append(_img_tag(image_match.group(2), image_match.group(1), caption))
         elif first.startswith("#"):
             level = len(first) - len(first.lstrip("#"))
             level = min(max(level, 1), 3)
@@ -192,12 +203,12 @@ def md_to_html(md: str) -> str:
         elif first.startswith(">"):
             inner = " ".join(l.lstrip("> ").strip() for l in lines)
             out.append('<blockquote>' + _inline(inner) + "</blockquote>")
-        elif re.match(r"^(\d*\.?)\s", first) or first[:1] in ("-", "*"):
-            items = [re.sub(r"^\s*(\d*\.?)\s*", "", ln).strip() for ln in lines]
-            ordered = first[0].isdigit()
+        elif re.match(r"^\d+\.\s+", first) or re.match(r"^[-*]\s+", first):
+            items = [re.sub(r"^\s*(?:\d+\.\s+|[-*]\s+)", "", ln).strip() for ln in lines]
+            ordered = bool(re.match(r"^\d+\.\s+", first))
             tag = "ol" if ordered else "ul"
             inner = "".join("<li>" + _inline(i) + "</li>" for i in items)
-            out.append("<%" + tag + ">" + inner + "</%s>" % tag)
+            out.append("<" + tag + ">" + inner + "</" + tag + ">")
         else:
             para = " ".join(l.strip() for l in lines if l.strip())
             out.append("<p>" + _inline(para) + "</p>")
