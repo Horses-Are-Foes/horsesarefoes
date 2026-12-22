@@ -28,6 +28,15 @@ Report metadata is stored in each Markdown file's YAML front matter. Put report
 images in the report's folder and reference them from its Markdown body. Run
 `python build_reports.py` to regenerate the report pages and archive listings.
 
+## Contact report delivery
+
+The contact form sends submissions to `/api/report`. Its Cloudflare Worker
+sends email through the MXroute mailbox at `contact@horsesarefoes.com`. Configure
+the Worker secrets and deploy it by following
+[workers/report-intake/README.md](./workers/report-intake/README.md). The SMTP
+hostname and mailbox password must be supplied through Cloudflare secrets and
+must not be committed to the repository.
+
 ## Shared layout
 
 The home page (`index.html`) is the template for every page: the marquee, the

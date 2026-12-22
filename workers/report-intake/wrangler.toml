@@ -1,0 +1,16 @@
+name = "horsesarefoes-report-intake"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = false
+
+[[routes]]
+pattern = "horsesarefoes.com/api/report"
+zone_name = "horsesarefoes.com"
+
+[[ratelimits]]
+name = "REPORT_RATE_LIMITER"
+namespace_id = "2026122201"
+
+[ratelimits.simple]
+limit = 5
+period = 60

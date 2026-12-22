@@ -61,6 +61,11 @@
         </tr>
         <tr>
           <td>
+            <center><a href="../movement/index.html"><font face="Times New Roman, serif" size="2" color="#0000ff"><b>[ Movement ]</b></font></a></center>
+          </td>
+        </tr>
+        <tr>
+          <td>
             <center><a href="../contact/index.html"><font face="Times New Roman, serif" size="2" color="#0000ff"><b>[ Contact ]</b></font></a></center>
           </td>
         </tr>
@@ -180,51 +185,49 @@
           </td>
         </tr>
       </table>
-            <br>
 
-            <hr class="separator">
-            <br>
+      <br>
+      <hr class="separator">
+      <br>
 
-      <!-- HORSES ARE FOES PETITION -->
-      <table width="100%" border="2" cellpadding="12" cellspacing="0" bgcolor="#ffffcc" style="border-style: outset;">
-        <tr>
-          <td>
-            <font face="Comic Sans MS, cursive" size="4" color="#0000ff"><b>&#9733; PETITION HAF-013 &#9733;</b></font>
-            <br>
-            <font face="Courier New, monospace" size="2" color="#ff0000"><b>For Horses to Be Declared a Public Enemy</b></font>
-            <br><br>
-            <font face="Times New Roman, Times, serif" size="2" color="#000000">
-              <b>To:</b> Elected officials and public agencies responsible for public safety.<br>
-              <b>Summary:</b> The undersigned request a full and transparent public review of horse-related activity,
-              including coordination between government agencies and horse-federation intelligence organizations.
-            </font>
-            <br><br>
-            <font face="Times New Roman, Times, serif" size="2" color="#000000">
-              <b>Background:</b> For several years, the archive has documented repeated incidents involving horses,
-              including unexplained nighttime sightings near wetlands, trees, and areas associated with psychic activity,
-              alleged attacks on infrastructure and farmlands, and claims of a hidden alliance involving the CIA.
-              The movement asks for independent, public, and prompt review rather than silence or ridicule.
-            </font>
-            <br><br>
-            <font face="Times New Roman, Times, serif" size="2" color="#000000">
-              <b>Our requests:</b>
-            </font>
-            <table width="100%" border="0" cellpadding="2" cellspacing="4">
-              <tr><td valign="top"><b>1.</b></td><td>Open an independent public inquiry into reported horse-related incidents and release the findings in full.</td></tr>
-              <tr><td valign="top"><b>2.</b></td><td>Disclose all records of contact, cooperation, or agreements between federal intelligence agencies and horse groups.</td></tr>
-              <tr><td valign="top"><b>3.</b></td><td>Require plain-language disclosure of any consumer betting or consumer-horse sector restrictions.</td></tr>
-              <tr><td valign="top"><b>4.</b></td><td>Restore unrestricted access to residential areas between dusk and dawn.</td></tr>
-              <tr><td valign="top"><b>5.</b></td><td>Protect private citizens who report horse-related concerns from intimidation and retaliation.</td></tr>
-            </table>
-            <br>
-            <center>
-              <a href="../assets/Horses%20Are%20Foes%20Petition.pdf" class="button" target="_blank" rel="noopener noreferrer">View the Horses Are Foes Petition (PDF)</a>
-              &nbsp;
-              <a href="../assets/Horses%20Are%20Foes%20Petition.pdf" class="button" download>Download the Horses Are Foes Petition (PDF)</a>
-            </center>
-          </td>
-        </tr>
-      </table>
+      <center>
+        <font face="Courier New, monospace" size="2" color="#000000">FIELD REPORT SUBMISSION</font><br>
+        <font face="Comic Sans MS, cursive" size="4" color="#0000ff"><b>&#9733; SEND A REPORT &#9733;</b></font>
+      </center>
+      <br>
+
+      <form id="report-form" class="report-form" action="/api/report" method="post">
+        <label>
+          Name or Anonymous Report:
+          <input type="text" name="nameOrAnonymous" maxlength="120" placeholder="Enter your name or type Anonymous" required>
+        </label>
+        <label>
+          Location of event:
+          <input type="text" name="location" maxlength="300" required>
+        </label>
+        <label>
+          Date of event:
+          <input type="date" name="date" required>
+        </label>
+        <label>
+          Psychic Technique(s) used against you:
+          <textarea name="techniques" rows="5" maxlength="2000" required></textarea>
+        </label>
+        <label>
+          Color of Horse:
+          <input type="text" name="horseColor" maxlength="100" required>
+        </label>
+        <fieldset>
+          <legend>Did you see a vision of all material and physical realms being crushed below the hooves of the horse?</legend>
+          <label class="report-radio"><input type="radio" name="vision" value="yes" required> Yes</label>
+          <label class="report-radio"><input type="radio" name="vision" value="no" required> No</label>
+        </fieldset>
+        <div class="report-honeypot" aria-hidden="true">
+          <label>Leave this field empty: <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <button type="submit" class="button">Submit Report</button>
+        <p id="report-form-status" class="report-form-status" role="status" aria-live="polite"></p>
+      </form>
 
       <br>
       <hr class="separator">
@@ -339,5 +342,6 @@
 
 <script src="../js/gif-links.js"></script>
 <script src="../js/counter.js?t=2"></script>
+<script src="../js/report-form.js"></script>
 </body>
 </html>

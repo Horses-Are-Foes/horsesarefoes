@@ -1,0 +1,33 @@
+# Report email Worker
+
+This Worker accepts submissions from the contact page and sends them to
+`contact@horsesarefoes.com` through the MXroute SMTP mailbox. It uses TLS on
+port 465 or STARTTLS on port 587 and configures Cloudflare's approximate
+per-location rate limit to five reports per IP per minute.
+
+## Configure and deploy
+
+1. Use the outgoing SMTP hostname shown in the MXroute mailbox's mail-client
+   settings. Do not guess the hostname.
+2. In PowerShell, from this directory, log in and set each secret when prompted:
+
+   ```powershell
+   npx wrangler login
+   npx wrangler secret put SMTP_HOST
+   npx wrangler secret put SMTP_PORT
+   npx wrangler secret put SMTP_USERNAME
+   npx wrangler secret put SMTP_PASSWORD
+   ```
+
+   Use port `465` or `587`, the full MXroute mailbox address as the username,
+   and its mailbox password. Secret values are not stored in this repository.
+3. Deploy the Worker:
+
+   ```powershell
+   npx wrangler deploy
+   ```
+
+The configured route requires `horsesarefoes.com` to be an active Cloudflare
+zone with its DNS record proxied through Cloudflare. If namespace ID
+`2026122201` is already used by another rate-limit binding in the account,
+change it to a unique integer in `wrangler.toml` before deployment.
