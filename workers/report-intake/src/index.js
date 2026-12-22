@@ -3,6 +3,10 @@ import { connect } from "cloudflare:sockets";
 const REPORT_RECIPIENT = "contact@horsesarefoes.com";
 const MAX_REQUEST_BYTES = 8192;
 const SMTP_TIMEOUT_MS = 10000;
+const ALLOWED_ORIGINS = new Set([
+  "https://horsesarefoes.com",
+  "https://www.horsesarefoes.com",
+]);
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -293,22 +297,48 @@ async function sendEmail(smtp, report) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const origin = request.headers.get("Origin");
+    const allowedOrigin = origin !== null
+      && (ALLOWED_ORIGINS.has(origin) || origin === url.origin)
+        ? origin
+        : null;
+
     if (url.pathname !== "/api/report") {
       return jsonResponse({ ok: false, error: "Not found." }, 404);
+    }
+    if (request.method === "OPTIONS") {
+      if (!allowedOrigin) {
+        return jsonResponse({ ok: false, error: "Submit reports from the Horses Are Foes site." }, 403);
+      }
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": allowedOrigin,
+          "Access-Control-Allow-Methods": "POST",
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Max-Age": "86400",
+          "Vary": "Origin",
+        },
+      });
     }
     if (request.method !== "POST") {
       return jsonResponse({ ok: false, error: "Use POST to submit a report." }, 405, { Allow: "POST" });
     }
-    if (request.headers.get("Origin") !== url.origin) {
+    if (!allowedOrigin) {
       return jsonResponse({ ok: false, error: "Submit reports from the Horses Are Foes site." }, 403);
     }
+
+    const cors = {
+      "Access-Control-Allow-Origin": allowedOrigin,
+      "Vary": "Origin",
+    };
 
     let smtp;
     try {
       smtp = validateSmtpConfig(env);
     } catch (error) {
       console.error("Report email service is not configured.", error);
-      return jsonResponse({ ok: false, error: "Report email delivery is not configured yet." }, 503);
+      return jsonResponse({ ok: false, error: "Report email delivery is not configured yet." }, 503, cors);
     }
 
     let rateLimit;
@@ -318,26 +348,26 @@ export default {
       });
     } catch (error) {
       console.error("Report rate limiter is unavailable.", error);
-      return jsonResponse({ ok: false, error: "Report submission is temporarily unavailable." }, 503);
+      return jsonResponse({ ok: false, error: "Report submission is temporarily unavailable." }, 503, cors);
     }
     if (!rateLimit.success) {
-      return jsonResponse({ ok: false, error: "Too many reports. Please wait a minute and try again." }, 429);
+      return jsonResponse({ ok: false, error: "Too many reports. Please wait a minute and try again." }, 429, cors);
     }
 
     try {
       const payload = await readPayload(request);
       const report = validateReport(payload);
       await sendEmail(smtp, report);
-      return jsonResponse({ ok: true, message: "Report sent." }, 201);
+      return jsonResponse({ ok: true, message: "Report sent." }, 201, cors);
     } catch (error) {
       if (error instanceof RequestError) {
-        return jsonResponse({ ok: false, error: error.message }, error.status);
+        return jsonResponse({ ok: false, error: error.message }, error.status, cors);
       }
       console.error("Report email delivery failed.", error);
       return jsonResponse({
         ok: false,
         error: "The report could not be sent. Please try again or email contact@horsesarefoes.com.",
-      }, 502);
+      }, 502, cors);
     }
   },
 };

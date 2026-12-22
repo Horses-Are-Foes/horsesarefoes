@@ -27,7 +27,14 @@ per-location rate limit to five reports per IP per minute.
    npx wrangler deploy
    ```
 
-The configured route requires `horsesarefoes.com` to be an active Cloudflare
-zone with its DNS record proxied through Cloudflare. If namespace ID
-`2026122201` is already used by another rate-limit binding in the account,
-change it to a unique integer in `wrangler.toml` before deployment.
+The configured route requires `api.horsesarefoes.com` to be an active Cloudflare
+zone record proxied through Cloudflare. A Worker-only A record for `api`
+pointing at any address (for example `192.0.2.1`) works, because the Worker
+answers the route before any origin fetch. The `horsesarefoes.com` apex stays
+DNS-only: GitHub Pages serves it, and proxing it would break GitHub's Let's
+Encrypt certificate renewal. The contact page form POSTs cross-origin to the
+Worker, which allows the Origin headers of `https://horsesarefoes.com` and
+`https://www.horsesarefoes.com` and answers CORS preflights.
+
+If namespace ID `2026122201` is already used by another rate-limit binding in
+the account, change it to a unique integer in `wrangler.toml` before deployment.

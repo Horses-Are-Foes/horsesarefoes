@@ -30,7 +30,8 @@ images in the report's folder and reference them from its Markdown body. Run
 
 ## Contact report delivery
 
-The contact form sends submissions to `/api/report`. Its Cloudflare Worker
+The contact form sends submissions to
+`https://api.horsesarefoes.com/api/report`. Its Cloudflare Worker
 sends email through the MXroute mailbox at `contact@horsesarefoes.com`. Configure
 the Worker secrets and deploy it by following
 [workers/report-intake/README.md](./workers/report-intake/README.md). The SMTP

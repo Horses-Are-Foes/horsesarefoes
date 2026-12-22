@@ -3,8 +3,11 @@ main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = false
 
+# Worker routes only fire on Cloudflare-proxied hostnames. The api subdomain
+# is proxied; the GitHub Pages apex stays DNS-only so GitHub's Let's Encrypt
+# certificate renewal keeps working.
 [[routes]]
-pattern = "horsesarefoes.com/api/report"
+pattern = "api.horsesarefoes.com/api/report"
 zone_name = "horsesarefoes.com"
 
 [[ratelimits]]
