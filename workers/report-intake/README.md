@@ -5,6 +5,16 @@ This Worker accepts submissions from the contact page and sends them to
 port 465 or STARTTLS on port 587 and configures Cloudflare's approximate
 per-location rate limit to five reports per IP per minute.
 
+## Attachments
+
+The contact form can include one optional file attachment, up to 5 MB. The
+browser reads the file as base64 and posts it inside the JSON body as
+`attachment: { name, type, data }`; requests larger than 8 MB are rejected.
+The Worker validates the base64 data, sanitizes the filename and content
+type, and sends the report as a MIME `multipart/mixed` email with the file
+attached (`Content-Disposition: attachment`). Reports without an attachment
+keep the original single-part text email format.
+
 ## Configure and deploy
 
 1. Use the outgoing SMTP hostname shown in the MXroute mailbox's mail-client

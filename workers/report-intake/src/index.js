@@ -1,7 +1,8 @@
 import { connect } from "cloudflare:sockets";
 
 const REPORT_RECIPIENT = "contact@horsesarefoes.com";
-const MAX_REQUEST_BYTES = 8192;
+const MAX_REQUEST_BYTES = 8 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 const SMTP_TIMEOUT_MS = 10000;
 const ALLOWED_ORIGINS = new Set([
   "https://horsesarefoes.com",
@@ -39,6 +40,45 @@ function requiredText(value, label, maxLength) {
   return text;
 }
 
+function validateAttachment(value) {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (typeof value !== "object" || Array.isArray(value)) {
+    throw new RequestError(400, "The attachment data is invalid.");
+  }
+
+  const { name, type, data } = value;
+  if (typeof data !== "string"
+      || data.length === 0
+      || data.length % 4 !== 0
+      || !/^[A-Za-z0-9+/]+={0,3}$/.test(data)) {
+    throw new RequestError(400, "The attachment data is invalid.");
+  }
+
+  const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
+  const size = (data.length / 4) * 3 - padding;
+  if (size > MAX_ATTACHMENT_BYTES) {
+    throw new RequestError(413, "The attachment is too large. The maximum is 5 MB.");
+  }
+
+  let filename = typeof name === "string" ? name : "";
+  filename = filename.replace(/[^\x20-\x7E]/g, "_").trim();
+  if (!filename) {
+    filename = "attachment";
+  }
+  if (filename.length > 100) {
+    filename = filename.slice(0, 100);
+  }
+
+  const contentType = typeof type === "string"
+      && /^[a-zA-Z0-9!#$&^_.+-]+\/[a-zA-Z0-9!#$&^_.+-]+$/.test(type)
+    ? type.toLowerCase()
+    : "application/octet-stream";
+
+  return { name: filename, type: contentType, data, size };
+}
+
 function validateReport(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     throw new RequestError(400, "The report form data is invalid.");
@@ -66,13 +106,14 @@ function validateReport(payload) {
     techniques: requiredText(payload.techniques, "Psychic techniques", 2000),
     horseColor: requiredText(payload.horseColor, "Color of Horse", 100),
     vision: payload.vision,
+    attachment: validateAttachment(payload.attachment),
   };
 }
 
 async function readPayload(request) {
   const contentLength = Number(request.headers.get("Content-Length"));
   if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
-    throw new RequestError(413, "The report is too large.");
+    throw new RequestError(413, "The report is too large. Attachments must be 5 MB or smaller.");
   }
 
   const reader = request.body?.getReader();
@@ -89,7 +130,7 @@ async function readPayload(request) {
         } catch (error) {
           console.warn("Could not cancel an oversized report request.", error);
         }
-        throw new RequestError(413, "The report is too large.");
+        throw new RequestError(413, "The report is too large. Attachments must be 5 MB or smaller.");
       }
       chunks.push(value);
     }
@@ -138,6 +179,14 @@ function base64(value) {
   return btoa(binary);
 }
 
+function wrapBase64(data) {
+  const lines = [];
+  for (let offset = 0; offset < data.length; offset += 76) {
+    lines.push(data.slice(offset, offset + 76));
+  }
+  return lines.join("\r\n");
+}
+
 function formatEmail(report, sender) {
   const body = [
     "A new report was submitted through horsesarefoes.com.",
@@ -151,18 +200,43 @@ function formatEmail(report, sender) {
     "Did you see a vision of all material and physical realms being crushed below the hooves of the horse?:",
     report.vision === "yes" ? "Yes" : "No",
   ].join("\r\n");
-  const encodedBody = base64(body).match(/.{1,76}/g).join("\r\n");
-
-  return [
+  const encodedBody = wrapBase64(base64(body));
+  const headers = [
     `Date: ${new Date().toUTCString()}`,
     `From: ${sender}`,
     `To: ${REPORT_RECIPIENT}`,
     "Subject: [HAF-013] Website report",
     "MIME-Version: 1.0",
+  ];
+
+  if (!report.attachment) {
+    return [
+      ...headers,
+      "Content-Type: text/plain; charset=UTF-8",
+      "Content-Transfer-Encoding: base64",
+      "",
+      encodedBody,
+    ].join("\r\n").replace(/(^|\r\n)\./g, "$1..");
+  }
+
+  const attachment = report.attachment;
+  const boundary = `----=_HAF_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  return [
+    ...headers,
+    `Content-Type: multipart/mixed; boundary="${boundary}"`,
+    "",
+    `--${boundary}`,
     "Content-Type: text/plain; charset=UTF-8",
     "Content-Transfer-Encoding: base64",
     "",
     encodedBody,
+    `--${boundary}`,
+    `Content-Type: ${attachment.type}; name="${attachment.name}"`,
+    `Content-Disposition: attachment; filename="${attachment.name}"`,
+    "Content-Transfer-Encoding: base64",
+    "",
+    wrapBase64(attachment.data),
+    `--${boundary}--`,
   ].join("\r\n").replace(/(^|\r\n)\./g, "$1..");
 }
 

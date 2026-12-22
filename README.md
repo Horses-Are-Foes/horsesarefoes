@@ -36,7 +36,8 @@ sends email through the MXroute mailbox at `contact@horsesarefoes.com`. Configur
 the Worker secrets and deploy it by following
 [workers/report-intake/README.md](./workers/report-intake/README.md). The SMTP
 hostname and mailbox password must be supplied through Cloudflare secrets and
-must not be committed to the repository.
+must not be committed to the repository. Reports may include one optional
+attachment of up to 5 MB, delivered as a MIME multipart email.
 
 ## Shared layout
 
