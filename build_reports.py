@@ -432,6 +432,11 @@ def split_front_matter(text: str):
                 section = {"type": stripped.split(":", 1)[1].strip().strip('"').strip("'")}
                 sections.append(section)
                 continue
+            if content_key and line.startswith("      "):
+                # Block-scalar content line (indented deeper than any section
+                # field): part of the content even when it contains ":".
+                content_lines.append(line[6:].rstrip())
+                continue
             if section is not None and line.startswith("    "):
                 field = line.strip()
                 if ":" in field:
