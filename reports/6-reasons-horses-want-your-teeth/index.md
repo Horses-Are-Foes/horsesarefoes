@@ -1,7 +1,7 @@
 ---
 title: "6 Reasons Horses Want Your Teeth"
 author: "Vanessa Neighbrook"
-date: 2026-12-18
+date: 2026-12-30
 description: "Recovering horse girl Vanessa Neighbrook warns that horses covet human teeth for psychic power, weapons, souvenirs and morale."
 cover: image2.jpeg
 sections:
